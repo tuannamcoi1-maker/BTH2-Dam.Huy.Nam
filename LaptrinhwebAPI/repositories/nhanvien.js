@@ -1,40 +1,43 @@
-
 import { pool } from "../services/mysql.js";
+
 export const nhanvienRepo = {
-    getNhanViens:  async () => {
+    getNhanViens: async () => {
         const db = await pool;
         const [result] = await db.query("SELECT * FROM nhanvien");
         return result;
     },
-    // Phương thức Thêm Nhân viên mới
-    createNhanVien: async (nhanvien) => {
+
+    // Thêm các trường GioiTinh, NgaySinh, email, SDT
+    createNhanVien: async (data) => {
         const db = await pool;
-        const { MaNV, TenNV, ChucVu, Luong } = nhanvien;
+        // Đảm bảo tên biến khớp với JSON từ Postman (maNV vs MaNV)
+        const { maNV, TenNV, GioiTinh, NgaySinh, email, SDT } = data;
+        
+        // Bạn cần chắc chắn tên cột trong Database MySQL khớp với câu lệnh dưới đây
         const [result] = await db.execute(
-            "INSERT INTO nhanvien (MaNV, TenNV, ChucVu, Luong) VALUES (?, ?, ?, ?)",
-            [MaNV, TenNV, ChucVu, Luong]
+            "INSERT INTO nhanvien (MaNV, TenNV, GioiTinh, NgaySinh, email, SDT) VALUES (?, ?, ?, ?, ?, ?)",
+            [maNV, TenNV, GioiTinh, NgaySinh, email, SDT]
         );
         return result;
     },
 
-    // Phương thức Cập nhật Nhân viên
-    // Sẽ cập nhật theo MaNV
-    updateNhanVien: async (MaNV, nhanvien) => {
+    // Cập nhật đúng các trường đang gửi từ Postman
+    updateNhanVien: async (maNV, data) => {
         const db = await pool;
-        const { TenNV, ChucVu, Luong } = nhanvien;
+        const { TenNV, GioiTinh, NgaySinh, email, SDT } = data;
+        
         const [result] = await db.execute(
-            "UPDATE nhanvien SET TenNV = ?, ChucVu = ?, Luong = ? WHERE MaNV = ?",
-            [TenNV, ChucVu, Luong, MaNV]
+            "UPDATE nhanvien SET TenNV = ?, GioiTinh = ?, NgaySinh = ?, email = ?, SDT = ? WHERE MaNV = ?",
+            [TenNV, GioiTinh, NgaySinh, email, SDT, maNV]
         );
         return result;
     },
 
-    // Phương thức Xóa Nhân viên theo MaNV
-    deleteNhanVien: async (MaNV) => {
+    deleteNhanVien: async (maNV) => {
         const db = await pool;
         const [result] = await db.execute(
             "DELETE FROM nhanvien WHERE MaNV = ?",
-            [MaNV]
+            [maNV]
         );
         return result;
     }

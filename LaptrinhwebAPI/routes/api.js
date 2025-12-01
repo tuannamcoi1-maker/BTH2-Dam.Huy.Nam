@@ -7,8 +7,22 @@ import {
     updateNhanVien,    
     deleteNhanVien    
 } from "../controllers/nhanvienController.js";
-import * as sachController from "../controllers/sachControllers.js";
-import * as sinhvienController from "../controllers/sinhvienController.js"; 
+import { 
+    getSachs, 
+    getSachByMASH,
+    createSach,
+    updateSach,
+    deleteSach,
+    // (Nếu bạn muốn giữ lại các hàm tìm kiếm cũ, hãy import chúng ở đây)
+} from "../controllers/sachControllers.js";
+import { 
+    getSinhViens, 
+    getSinhVienByMASV, 
+    createSinhVien,   
+    updateSinhVien,   
+    deleteSinhVien,   
+} from "../controllers/sinhvienController.js";
+
 const router = express.Router();
 
 router.get("/", (req, res) => {
@@ -35,23 +49,38 @@ router.put("/nhanviens/:MaNV", updateNhanVien);
 router.delete("/nhanviens/:MaNV", deleteNhanVien);
 
 
-// ----------------------- Sách Routes ---------------------------
-router.get("/sachs", sachController.getSachs);
-// POST, PUT, DELETE cho CRUD sách...
+/// ----------------------- Sách Routes (NEW CRUD) ---------------------------
+// 1. GET /api/sachs (Lấy tất cả)
+router.get("/sachs", getSachs);
 
-// Routes Tìm kiếm Sách
-router.get("/sachs/search/tensach", sachController.searchByTenSach); // /api/sachs/search/tensach?keyword=...
-router.get("/sachs/search/tacgia", sachController.searchByTacGia);   // /api/sachs/search/tacgia?name=...
-router.get("/sachs/search/nxb", sachController.searchByNhaXB);       // /api/sachs/search/nxb?name=...
-router.get("/sachs/new", sachController.searchNewSachs);             // /api/sachs/new
+// 2. POST /api/sachs (Thêm mới)
+router.post("/sachs", createSach);
 
-// ----------------------- Sinh Viên Routes ---------------------------
-router.get("/sinhviens", sinhvienController.getSinhViens);
-// POST, PUT, DELETE cho CRUD sinh viên...
+// 3. GET /api/sachs/:MASH (Lấy theo MASH)
+router.get("/sachs/:MASH", getSachByMASH);
 
-// Routes Tìm kiếm Sinh Viên
-router.get("/sinhviens/search/diachi", sinhvienController.searchByDiaChi); // /api/sinhviens/search/diachi?keyword=...
-router.get("/sinhviens/search/tensv", sinhvienController.searchByTenSV);   // /api/sinhviens/search/tensv?keyword=...
-router.get("/sinhviens/over20", sinhvienController.searchOver20);          // /api/sinhviens/over20
+// 4. PUT /api/sachs/:MASH (Cập nhật)
+router.put("/sachs/:MASH", updateSach);
+
+// 5. DELETE /api/sachs/:MASH (Xóa)
+router.delete("/sachs/:MASH", deleteSach);
+
+
+// ----------------------- Sinh Viên Routes (NEW CRUD + SEARCH) ---------------------------
+
+// 1. GET /api/sinhviens (Lấy tất cả)
+router.get("/sinhviens", getSinhViens);
+
+// 2. POST /api/sinhviens (Thêm mới)
+router.post("/sinhviens", createSinhVien);
+
+// 3. GET /api/sinhviens/:MASV (Lấy theo MASV)
+router.get("/sinhviens/:MASV", getSinhVienByMASV);
+
+// 4. PUT /api/sinhviens/:MASV (Cập nhật)
+router.put("/sinhviens/:MASV", updateSinhVien);
+
+// 5. DELETE /api/sinhviens/:MASV (Xóa)
+router.delete("/sinhviens/:MASV", deleteSinhVien);
 
 export default router;

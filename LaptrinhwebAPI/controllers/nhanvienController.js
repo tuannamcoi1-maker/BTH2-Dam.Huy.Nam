@@ -1,4 +1,5 @@
 import { nhanvienRepo } from "../repositories/nhanvien.js";
+
 export const getNhanViens = async (req, res) => {
   try {
     const nhanviens = await nhanvienRepo.getNhanViens();    
@@ -7,14 +8,18 @@ export const getNhanViens = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
-//lay  nguoi dung theo maNV 
+
+//  Lấy người dùng theo maNV
 export const getNhanVienByMaNV = async (req, res) => {
-  const maNV = req.query.maNV;
+    // Phải dùng req.params.MaNV vì route là /nhanviens/:MaNV
+    const maNV = req.params.MaNV; 
     try {
-        const nhanvien = await nhanvienRepo.getNhanViens();
-        const nhanviens = nhanvien.find(nv => nv.MaNV == maNV);
+        const nhanviensAll = await nhanvienRepo.getNhanViens();
+        // So sánh maNV (lưu ý database có thể trả về MaNV hoặc maNV tùy cấu hình)
+        const nhanvien = nhanviensAll.find(nv => nv.MaNV == maNV || nv.maNV == maNV);
+        
         if (nhanvien) {
-            res.json(nhanviens);
+            res.json(nhanvien);
         } else {
             res.status(404).json({ message: "NhanVien not found" });
         }
@@ -23,20 +28,24 @@ export const getNhanVienByMaNV = async (req, res) => {
         res.status(500).json({ message: err.message });
     }
 };
+
 // Thêm Nhân viên mới (POST)
 export const createNhanVien = async (req, res) => {
     try {
         const newNhanVien = req.body;
-        // Kiểm tra MaNV cần thiết
-        if (!newNhanVien.MaNV) {
+        
+        // Kiểm tra cả trường hợp viết hoa hoặc viết thường để tránh lỗi
+        const maNVCheck = newNhanVien.MaNV || newNhanVien.maNV;
+
+        if (!maNVCheck) {
             return res.status(400).json({ message: "MaNV is required" });
         }
         
-        const [result] = await nhanvienRepo.createNhanVien(newNhanVien);
-        // Trả về kết quả và ID của row mới được thêm
+        // Gọi repo
+        const result = await nhanvienRepo.createNhanVien(newNhanVien);
+        
         res.status(201).json({ 
             message: "NhanVien created successfully",
-            insertId: [result].insertId,
             nhanvien: newNhanVien
         });
     } catch (err) {
@@ -47,12 +56,14 @@ export const createNhanVien = async (req, res) => {
 // Cập nhật Nhân viên (PUT)
 export const updateNhanVien = async (req, res) => {
     try {
+        // Lấy MaNV từ URL
         const maNV = req.params.MaNV;
         const updatedData = req.body;
 
-        const [result] = await nhanvienRepo.updateNhanVien(maNV, updatedData);
+        const result = await nhanvienRepo.updateNhanVien(maNV, updatedData);
 
-        if (result.affectedRows === 0) {
+        // check result (MySQL trả về array hoặc object tùy driver, ở repo ta đã destructure [result])
+        if (result && result.affectedRows === 0) {
             return res.status(404).json({ message: "NhanVien not found or no changes made" });
         }
         
@@ -69,9 +80,9 @@ export const updateNhanVien = async (req, res) => {
 export const deleteNhanVien = async (req, res) => {
     try {
         const maNV = req.params.MaNV;
-        const [result] = await nhanvienRepo.deleteNhanVien(maNV);
+        const result = await nhanvienRepo.deleteNhanVien(maNV);
 
-        if (result.affectedRows === 0) {
+        if (result && result.affectedRows === 0) {
             return res.status(404).json({ message: "NhanVien not found" });
         }
         

@@ -1,49 +1,50 @@
-// File: repositories/sinhvien.js
 
 import { pool } from "../services/mysql.js";
 
 export const sinhvienRepo = {
     // ----------------------------------------------------
-    // CRUD Operations (Tương tự Sách)
+    // CRUD Operations (Cập nhật đầy đủ)
     // ----------------------------------------------------
     getAllSinhViens: async () => {
         const db = await pool;
         const [result] = await db.query("SELECT * FROM SINHVIEN");
         return result;
     },
-    // ... (createSinhVien, updateSinhVien, deleteSinhVien tương tự)
 
-    // ----------------------------------------------------
-    // Custom Search Methods (Theo Yêu cầu)
-    // ----------------------------------------------------
-
-    // 1. Sinh viên có địa chỉ chứa tham số DiaChi
-    searchByDiaChi: async (diaChiKeyword) => {
+    // NEW: Lấy Sinh Viên theo Mã Sinh Viên (MASV)
+    getSinhVienByMASV: async (MASV) => {
         const db = await pool;
+        const [result] = await db.query("SELECT * FROM SINHVIEN WHERE MASV = ?", [MASV]);
+        return result[0]; 
+    },
+
+    // NEW: Thêm Sinh Viên (POST)
+    createSinhVien: async (sinhvien) => {
+        const db = await pool;
+        const { MASV, TenSV, NgaySinh, DiaChi, GioiTinh } = sinhvien;
         const [result] = await db.execute(
-            "SELECT * FROM SINHVIEN WHERE DiaChi LIKE ?",
-            [`%${diaChiKeyword}%`]
+            "INSERT INTO SINHVIEN (MASV, TenSV, NgaySinh, DiaChi, GioiTinh) VALUES (?, ?, ?, ?, ?)",
+            [MASV, TenSV, NgaySinh, DiaChi, GioiTinh]
         );
         return result;
     },
 
-    // 2. Sinh viên có tên chứa tham số TenSV
-    searchByTenSV: async (tenSVKeyword) => {
+    // NEW: Cập nhật Sinh Viên (PUT)
+    updateSinhVien: async (MASV, sinhvien) => {
         const db = await pool;
+        const { TenSV, NgaySinh, DiaChi, GioiTinh } = sinhvien;
         const [result] = await db.execute(
-            "SELECT * FROM SINHVIEN WHERE TenSV LIKE ?",
-            [`%${tenSVKeyword}%`]
+            "UPDATE SINHVIEN SET TenSV = ?, NgaySinh = ?, DiaChi = ?, GioiTinh = ? WHERE MASV = ?",
+            [TenSV, NgaySinh, DiaChi, GioiTinh, MASV]
         );
         return result;
     },
 
-    // 3. Sinh viên trên 20 tuổi (Lưu ý: Dùng TIMESTAMPDIFF và hàm CURDATE() của MySQL)
-    searchOver20: async () => {
+    // NEW: Xóa Sinh Viên (DELETE)
+    deleteSinhVien: async (MASV) => {
         const db = await pool;
-        const [result] = await db.query(
-            // Dùng hàm DATEDIFF/TIMESTAMPDIFF để tính tuổi theo ngày sinh
-            "SELECT *, TIMESTAMPDIFF(YEAR, NgaySinh, CURDATE()) AS Age FROM SINHVIEN HAVING Age >= 20"
-        );
+        const [result] = await db.execute("DELETE FROM SINHVIEN WHERE MASV = ?", [MASV]);
         return result;
     }
 };
+

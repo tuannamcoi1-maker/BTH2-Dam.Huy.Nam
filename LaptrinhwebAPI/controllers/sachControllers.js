@@ -2,7 +2,7 @@
 
 import { sachRepo } from "../repositories/sach.js";
 
-// Lấy tất cả Sách
+// 1. GET /api/sachs (Lấy tất cả Sách)
 export const getSachs = async (req, res) => {
     try {
         const saches = await sachRepo.getAllSachs();
@@ -12,51 +12,80 @@ export const getSachs = async (req, res) => {
     }
 };
 
-
-export const searchByTenSach = async (req, res) => {
+// 2. GET /api/sachs/:MASH (Lấy Sách theo MASH)
+export const getSachByMASH = async (req, res) => {
+    const MASH = req.params.MASH; 
     try {
-        const keyword = req.query.keyword;
-        if (!keyword) return res.status(400).json({ message: "Missing keyword parameter" });
+        const sach = await sachRepo.getSachByMASH(MASH);
         
-        const saches = await sachRepo.searchByTenSach(keyword);
-        res.json(saches);
-    } catch (err) {
+        if (sach) {
+            res.json(sach);
+        } else {
+            res.status(404).json({ message: "Sach not found" });
+        }
+    }
+    catch (err) {
         res.status(500).json({ message: err.message });
     }
 };
 
-// GET /api/sachs/search/tacgia?name=...
-export const searchByTacGia = async (req, res) => {
+// 3. POST /api/sachs (Thêm Sách mới)
+export const createSach = async (req, res) => {
     try {
-        const name = req.query.name;
-        if (!name) return res.status(400).json({ message: "Missing name parameter" });
+        const newSach = req.body;
         
-        const saches = await sachRepo.searchByTacGia(name);
-        res.json(saches);
-    } catch (err) {
-        res.status(500).json({ message: err.message });
-    }
-};
+        const MASHCheck = newSach.MASH || newSach.mash;
 
-// GET /api/sachs/search/nxb?name=...
-export const searchByNhaXB = async (req, res) => {
-    try {
-        const name = req.query.name;
-        if (!name) return res.status(400).json({ message: "Missing name parameter" });
+        if (!MASHCheck) {
+            return res.status(400).json({ message: "MASH is required" });
+        }
         
-        const saches = await sachRepo.searchByNhaXB(name);
-        res.json(saches);
+        const result = await sachRepo.createSach(newSach);
+        
+        res.status(201).json({ 
+            message: "Sach created successfully",
+            sach: newSach
+        });
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
 };
 
-// GET /api/sachs/new
-export const searchNewSachs = async (req, res) => {
+// 4. PUT /api/sachs/:MASH (Cập nhật Sách)
+export const updateSach = async (req, res) => {
     try {
-        const saches = await sachRepo.searchNewSachs();
-        res.json(saches);
+        const MASH = req.params.MASH;
+        const updatedData = req.body;
+
+        const result = await sachRepo.updateSach(MASH, updatedData);
+
+        if (result && result.affectedRows === 0) {
+            return res.status(404).json({ message: "Sach not found or no changes made" });
+        }
+        
+        res.json({ 
+            message: `Sach with MASH ${MASH} updated successfully`,
+            sach: updatedData
+        });
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
 };
+
+// 5. DELETE /api/sachs/:MASH (Xóa Sách)
+export const deleteSach = async (req, res) => {
+    try {
+        const MASH = req.params.MASH;
+        const result = await sachRepo.deleteSach(MASH);
+
+        if (result && result.affectedRows === 0) {
+            return res.status(404).json({ message: "Sach not found" });
+        }
+        
+        res.json({ message: `Sach with MASH ${MASH} deleted successfully` });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+};
+
+
